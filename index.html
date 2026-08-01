@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NexEmploy | Employee Management System</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Premium Stylesheet -->
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --primary-dark: #4f46e5;
+            --secondary: #06b6d4;
+            --secondary-light: #22d3ee;
+            --bg-dark: #0b0f19;
+            --card-bg: rgba(22, 28, 45, 0.7);
+            --card-border: rgba(255, 255, 255, 0.05);
+            --text-main: #f3f4f6;
+            --text-muted: #9ca3af;
+            --sidebar-width: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top left, #111827, var(--bg-dark));
+            color: var(--text-main);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .brand-title {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+        }
+
+        /* Glassmorphic card styling */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px 0 rgba(99, 102, 241, 0.15);
+        }
+
+        /* Custom Scrollbars */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--primary);
+        }
+
+        /* Form Inputs Styling */
+        .form-control, .form-select {
+            background-color: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-main);
+            border-radius: 8px;
+            padding: 0.6rem 1rem;
+            transition: all 0.2s ease-in-out;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: rgba(15, 23, 42, 0.8);
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 0.25rem rgba(99, 102, 241, 0.25);
+            color: var(--text-main);
+        }
+
+        /* Primary Button Gradient */
+        .btn-gradient {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            color: white;
+            font-weight: 500;
+            border-radius: 8px;
+            padding: 0.6rem 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .btn-gradient:hover {
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.4);
+            color: white;
+            transform: scale(1.02);
+        }
+
+        /* App Layout structure */
+        #app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar Styling */
+        #sidebar {
+            width: var(--sidebar-width);
+            background: rgba(15, 23, 42, 0.95);
+            border-right: 1px solid var(--card-border);
+            padding: 2rem 1.5rem;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            transition: transform 0.3s ease;
+        }
+
+        #main-content {
+            margin-left: var(--sidebar-width);
+            flex-grow: 1;
+            padding: 2rem;
+            transition: margin-left 0.3s ease;
+        }
+
+        .sidebar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 3rem;
+            text-decoration: none;
+            color: var(--text-main);
+        }
+
+        .sidebar-brand i {
+            font-size: 1.8rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem 1rem;
+            border-radius: 10px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item:hover, .menu-item.active {
+            color: var(--text-main);
+            background: rgba(99, 102, 241, 0.15);
+            border-left: 3px solid var(--primary);
+        }
+
+        /* Header Bar Styling */
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        /* Login Layout */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: radial-gradient(circle at center, #1e1b4b, var(--bg-dark));
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 420px;
+            padding: 2.5rem;
+            border-radius: 20px;
+        }
+
+        /* Stats Cards */
+        .stat-icon {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            padding: 0.5rem;
+        }
+
+        /* Table custom styling */
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid var(--card-border);
+        }
+
+        .custom-table {
+            background-color: var(--card-bg) !important;
+            color: var(--text-main) !important;
+            margin-bottom: 0;
+        }
+
+        .custom-table th {
+            background-color: rgba(15, 23, 42, 0.8) !important;
+            border-bottom: 2px solid var(--card-border);
+            color: var(--text-main);
+            font-weight: 600;
+            padding: 1rem;
+        }
+
+        .custom-table td {
+            background-color: transparent !important;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-muted);
+            padding: 1rem;
+            vertical-align: middle;
+        }
+
+        .custom-table tr:hover td {
+            color: var(--text-main);
+            background-color: rgba(255, 255, 255, 0.02) !important;
+        }
+
+        /* Status Badges */
+        .badge-present {
+            background-color: rgba(16, 185, 129, 0.15) !important;
+            color: #10b981 !important;
+            border: 1px solid rgba(16, 185, 129, 0.3);
+        }
+
+        .badge-absent {
+            background-color: rgba(239, 68, 68, 0.15) !important;
+            color: #ef4444 !important;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .badge-leave {
+            background-color: rgba(245, 158, 11, 0.15) !important;
+            color: #f59e0b !important;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        /* Star rating widget */
+        .star-rating {
+            display: flex;
+            flex-direction: row-reverse;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        .star-rating input {
+            display: none;
+        }
+
+        .star-rating label {
+            font-size: 1.8rem;
+            color: #334155;
+            cursor: pointer;
+            transition: color 0.15s ease-in-out;
+        }
+
+        .star-rating input:checked ~ label,
+        .star-rating label:hover,
+        .star-rating label:hover ~ label {
+            color: #fbbf24;
+        }
+
+        /* Modal custom background styling */
+        .modal-content {
+            background-color: #0f172a;
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            border-radius: 16px;
+        }
+
+        .modal-header {
+            border-bottom: 1px solid var(--card-border);
+        }
+
+        .modal-footer {
+            border-top: 1px solid var(--card-border);
+        }
+
+        /* Feedback UI review bubbles */
+        .review-bubble {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Mobile responsiveness hamburger menu button */
+        #mobile-toggle {
+            display: none;
+        }
+
+        @media (max-width: 991px) {
+            #sidebar {
+                transform: translateX(-100%);
+            }
+            #sidebar.open {
+                transform: translateX(0);
+            }
+            #main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+            }
+            #mobile-toggle {
+                display: block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== LOGIN VIEW ==================== -->
+    <div id="login-view" class="login-container">
+        <div class="glass-card login-card text-center">
+            <div class="mb-4">
+                <i class="fa-solid fa-users-gear fa-3x mb-3 text-primary" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;"></i>
+                <h2 class="h3 font-weight-bold">Welcome Back</h2>
+                <p class="text-muted small">NexEmploy: Employee Management System</p>
+            </div>
+            
+            <form id="login-form">
+                <div class="mb-3 text-start">
+                    <label for="login-username" class="form-label small text-muted">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-user"></i></span>
+                        <input type="text" class="form-control border-start-0" id="login-username" placeholder="Enter username" required autocomplete="username">
+                    </div>
+                </div>
+                <div class="mb-4 text-start">
+                    <label for="login-password" class="form-label small text-muted">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 text-muted"><i class="fa-solid fa-lock"></i></span>
+                        <input type="password" class="form-control border-start-0 border-end-0" id="login-password" placeholder="Enter password" required autocomplete="current-password">
+                        <button class="btn btn-outline-secondary border-start-0 text-muted" type="button" id="toggle-password" style="border-top-right-radius: 8px; border-bottom-right-radius: 8px;">
+                            <i class="fa-solid fa-eye" id="password-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-gradient w-100 py-2.5 mb-3">Sign In</button>
+                
+                <div class="alert alert-info py-2 px-3 text-start small mb-0 mt-3" style="background: rgba(14, 116, 144, 0.1); border-color: rgba(14, 116, 144, 0.2); color: #22d3ee;">
+                    <div class="fw-bold mb-1"><i class="fa-solid fa-circle-info me-1"></i> Seed Accounts:</div>
+                    <div><strong>Admin:</strong> admin / admin123</div>
+                    <div><strong>Employee:</strong> employee / emp123</div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==================== MAIN APPLICATION LAYOUT ==================== -->
+    <div id="app-layout" class="d-none">
+        
+        <!-- Sidebar Navigation -->
+        <nav id="sidebar">
+            <a href="#" class="sidebar-brand">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span class="brand-title h4 mb-0">NexEmploy</span>
+            </a>
+            
+            <ul class="sidebar-menu flex-grow-1">
+                <li>
+                    <a href="#" class="menu-item active" onclick="navigate('dashboard', event)">
+                        <i class="fa-solid fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="admin-only">
+                    <a href="#" class="menu-item" onclick="navigate('employees', event)">
+                        <i class="fa-solid fa-users"></i>
+                        <span>Employees</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" onclick="navigate('attendance', event)">
+                        <i class="fa-solid fa-calendar-check"></i>
+                        <span>Attendance</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" class="menu-item" onclick="navigate('performance', event)">
+                        <i class="fa-solid fa-star-half-stroke"></i>
+                        <span>Performance</span>
+                    </a>
+                </li>
+            </ul>
+
+            <div class="mt-auto border-top pt-3 border-secondary" style="border-color: var(--card-border) !important;">
+                <div class="d-flex align-items-center gap-2 mb-3">
+                    <div class="bg-primary text-white rounded-circle flex-shrink-0 d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; font-weight: 600;" id="user-avatar">
+                        U
+                    </div>
+                    <div class="overflow-hidden">
+                        <h6 class="mb-0 text-truncate text-main" id="sidebar-username">User</h6>
+                        <span class="badge text-uppercase bg-gradient small text-white" id="sidebar-role" style="font-size: 0.65rem; background: linear-gradient(135deg, var(--primary), var(--secondary))">Role</span>
+                    </div>
+                </div>
+                <button class="btn btn-outline-danger w-100 btn-sm text-start" onclick="logout()">
+                    <i class="fa-solid fa-sign-out-alt me-2"></i>Logout
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Workspace Area -->
+        <main id="main-content">
+            
+            <!-- Dynamic Header -->
+            <header class="header-bar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="btn btn-outline-secondary d-lg-none" id="mobile-toggle" onclick="toggleSidebar()">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <div>
+                        <h2 class="mb-1" id="page-title">Dashboard</h2>
+                        <p class="text-muted small mb-0" id="page-subtitle">Real-time business performance analytics.</p>
+                    </div>
+                </div>
+                <div class="d-none d-sm-block text-end">
+                    <span class="text-muted small" id="current-date-display">Today's Date</span>
+                </div>
+            </header>
+
+            <!-- Dynamic Alerts (Toast Emulations) -->
+            <div id="alert-container"></div>
+
+            <!-- ==================== VIEW 1: DASHBOARD VIEW ==================== -->
+            <section id="dashboard-view" class="app-view">
+                <!-- Stats Row -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="glass-card p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase small mb-1">Total Employees</h6>
+                                    <h3 class="mb-0 fs-2" id="stat-total-employees">0</h3>
+                                </div>
+                                <div class="stat-icon"><i class="fa-solid fa-user-group"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase small mb-1">Today's Attendance</h6>
+                                    <h3 class="mb-0 fs-2" id="stat-today-attendance">0%</h3>
+                                </div>
+                                <div class="stat-icon text-success"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="glass-card p-4">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="text-muted text-uppercase small mb-1">Average Performance</h6>
+                                    <h3 class="mb-0 fs-2" id="stat-avg-performance">0.0 / 5</h3>
+                                </div>
+                                <div class="stat-icon text-warning"><i class="fa-solid fa-star"></i></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts & History Panel -->
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="glass-card p-4 h-100">
+                            <h5 class="mb-4"><i class="fa-solid fa-chart-line me-2 text-primary"></i>Analytics Charts</h5>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <div class="p-2 text-center">
+                                        <span class="small text-muted mb-2 d-block">Today's Attendance status</span>
+                                        <div style="max-height: 200px; display: flex; justify-content: center;">
+                                            <canvas id="attendanceDoughnutChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-2 text-center">
+                                        <span class="small text-muted mb-2 d-block">Performance Ratings distribution</span>
+                                        <div style="max-height: 200px; display: flex; justify-content: center;">
+                                            <canvas id="performanceBarChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="glass-card p-4 h-100">
+                            <h5 class="mb-3"><i class="fa-solid fa-clipboard-list me-2 text-secondary"></i>Recent Performance Feedback</h5>
+                            <div id="recent-reviews-list" class="overflow-auto" style="max-height: 280px;">
+                                <!-- Dynamically populated list -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 2: EMPLOYEES CRUD VIEW (ADMIN ONLY) ==================== -->
+            <section id="employees-view" class="app-view d-none">
+                <div class="glass-card p-4 mb-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+                        <div class="d-flex flex-wrap gap-2 flex-grow-1 max-width-md">
+                            <input type="text" id="employee-search" class="form-control w-auto" placeholder="Search by name/email..." onkeyup="filterEmployees()">
+                            <select id="employee-dept-filter" class="form-select w-auto" onchange="filterEmployees()">
+                                <option value="">All Departments</option>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="HR">HR</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Finance">Finance</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-gradient" data-bs-toggle="modal" data-bs-target="#employeeModal" onclick="prepareEmployeeModal('add')">
+                            <i class="fa-solid fa-user-plus me-2"></i>Add Employee
+                        </button>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table custom-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Department</th>
+                                    <th>Position</th>
+                                    <th>Salary</th>
+                                    <th>Hire Date</th>
+                                    <th class="text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="employees-table-body">
+                                <!-- Dynamically populated rows -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 3: ATTENDANCE TRACKING VIEW ==================== -->
+            <section id="attendance-view" class="app-view d-none">
+                <div class="row g-4">
+                    <!-- Action Section -->
+                    <div class="col-md-5">
+                        <div class="glass-card p-4 mb-4">
+                            <h5 class="mb-4" id="attendance-box-title">Log Attendance Record</h5>
+                            <form id="attendance-log-form">
+                                <!-- Admin selection option -->
+                                <div class="mb-3 admin-only">
+                                    <label for="attendance-employee-select" class="form-label text-muted small">Select Employee</label>
+                                    <select id="attendance-employee-select" class="form-select" required>
+                                        <!-- Dynamically generated list -->
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="attendance-date" class="form-label text-muted small">Date</label>
+                                    <input type="date" id="attendance-date" class="form-control" required>
+                                </div>
+                                <div class="mb-4">
+                                    <label class="form-label text-muted small d-block">Status</label>
+                                    <div class="btn-group w-100" role="group" aria-label="Attendance Status Toggle">
+                                        <input type="radio" class="btn-check" name="status-btn" id="status-present" value="Present" checked>
+                                        <label class="btn btn-outline-success" for="status-present"><i class="fa-solid fa-circle-check me-1"></i>Present</label>
+
+                                        <input type="radio" class="btn-check" name="status-btn" id="status-absent" value="Absent">
+                                        <label class="btn btn-outline-danger" for="status-absent"><i class="fa-solid fa-circle-xmark me-1"></i>Absent</label>
+
+                                        <input type="radio" class="btn-check" name="status-btn" id="status-leave" value="Leave">
+                                        <label class="btn btn-outline-warning" for="status-leave"><i class="fa-solid fa-circle-pause me-1"></i>Leave</label>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-gradient w-100">Submit Record</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- History Display -->
+                    <div class="col-md-7">
+                        <div class="glass-card p-4">
+                            <div class="d-flex justify-content-between align-items-center mb-4">
+                                <h5 class="mb-0" id="attendance-history-title">Attendance History Logs</h5>
+                                <div class="admin-only d-flex gap-2">
+                                    <input type="date" id="attendance-history-date-filter" class="form-control form-control-sm" onchange="filterAttendanceLogs()">
+                                    <button class="btn btn-sm btn-outline-secondary" onclick="clearAttendanceDateFilter()"><i class="fa-solid fa-rotate-left"></i></button>
+                                </div>
+                            </div>
+                            <div class="table-responsive" style="max-height: 400px;">
+                                <table class="table custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Employee</th>
+                                            <th>Department</th>
+                                            <th>Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="attendance-table-body">
+                                        <!-- Dynamic list of records -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== VIEW 4: PERFORMANCE EVALUATION VIEW ==================== -->
+            <section id="performance-view" class="app-view d-none">
+                <div class="row g-4">
+                    <!-- Action Section -->
+                    <div class="col-md-5 admin-only">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-4">Create Performance Evaluation</h5>
+                            <form id="performance-review-form">
+                                <div class="mb-3">
+                                    <label for="performance-employee-select" class="form-label text-muted small">Select Employee</label>
+                                    <select id="performance-employee-select" class="form-select" required>
+                                        <!-- Dynamically generated list -->
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="performance-date" class="form-label text-muted small">Review Date</label>
+                                    <input type="date" id="performance-date" class="form-control" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label text-muted small d-block mb-1">Rating</label>
+                                    <div class="star-rating">
+                                        <input type="radio" id="star5" name="rating-stars" value="5" required/><label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star4" name="rating-stars" value="4"/><label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star3" name="rating-stars" value="3"/><label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star2" name="rating-stars" value="2"/><label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star1" name="rating-stars" value="1"/><label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <label for="performance-comments" class="form-label text-muted small">Review Comments</label>
+                                    <textarea id="performance-comments" class="form-control" rows="4" placeholder="Describe employee's strengths and areas of improvements..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-gradient w-100">Submit Review</button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Reviews Log Section -->
+                    <div class="col-md-7" id="performance-list-column">
+                        <div class="glass-card p-4">
+                            <h5 class="mb-4" id="performance-list-title">All Employee Evaluations</h5>
+                            <div class="table-responsive" style="max-height: 500px;">
+                                <table class="table custom-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Employee</th>
+                                            <th>Rating</th>
+                                            <th>Comments</th>
+                                            <th class="admin-only text-end">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="performance-table-body">
+                                        <!-- Dynamic content -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ==================== EMPLOYEE CRUD MODAL ==================== -->
+    <div class="modal fade" id="employeeModal" tabindex="-1" aria-labelledby="employeeModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="employeeModalLabel">Add Employee</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form id="employee-form">
+                    <div class="modal-body">
+                        <input type="hidden" id="employee-modal-id">
+                        
+                        <div class="mb-3">
+                            <label for="employee-modal-name" class="form-label text-muted small">Full Name</label>
+                            <input type="text" class="form-control" id="employee-modal-name" placeholder="John Doe" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employee-modal-email" class="form-label text-muted small">Email Address</label>
+                            <input type="email" class="form-control" id="employee-modal-email" placeholder="john@example.com" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employee-modal-dept" class="form-label text-muted small">Department</label>
+                            <select id="employee-modal-dept" class="form-select" required>
+                                <option value="Engineering">Engineering</option>
+                                <option value="Marketing">Marketing</option>
+                                <option value="HR">HR</option>
+                                <option value="Sales">Sales</option>
+                                <option value="Finance">Finance</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employee-modal-position" class="form-label text-muted small">Position</label>
+                            <input type="text" class="form-control" id="employee-modal-position" placeholder="Backend Developer" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employee-modal-salary" class="form-label text-muted small">Salary (USD / Year)</label>
+                            <input type="number" class="form-control" id="employee-modal-salary" placeholder="75000" min="0" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="employee-modal-hiredate" class="form-label text-muted small">Hire Date</label>
+                            <input type="date" class="form-control" id="employee-modal-hiredate" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-gradient" id="employee-modal-submit-btn">Save Employee</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- ==================== APPLICATION CORE LOGIC ==================== -->
+    <script>
+        // ==================== STATE AND CONSTANTS ====================
+        const AppState = {
+            currentUser: null,
+            activeView: 'login',
+            charts: {
+                attendance: null,
+                performance: null
+            }
+        };
+
+        // ==================== LOCAL STORAGE DB LAYER ====================
+        const DB = {
+            get: (key) => {
+                const data = localStorage.getItem(`nexemploy_${key}`);
+                return data ? JSON.parse(data) : [];
+            },
+            set: (key, data) => {
+                localStorage.setItem(`nexemploy_${key}`, JSON.stringify(data));
+            },
+            init: () => {
+                // Initialize default users if empty
+                if (!localStorage.getItem('nexemploy_users')) {
+                    DB.set('users', [
+                        { id: 1, username: 'admin', password: 'admin123', role: 'admin', employee_id: null },
+                        { id: 2, username: 'employee', password: 'emp123', role: 'employee', employee_id: 1 }
+                    ]);
+                }
+
+                // Initialize default employees
+                if (!localStorage.getItem('nexemploy_employees')) {
+                    DB.set('employees', [
+                        { id: 1, name: 'Alice Vance', email: 'alice@nexemploy.com', department: 'Engineering', position: 'Lead Architect', salary: 115000, hire_date: '2025-01-10' },
+                        { id: 2, name: 'Bob Smith', email: 'bob@nexemploy.com', department: 'Marketing', position: 'Social Lead', salary: 72000, hire_date: '2025-02-14' },
+                        { id: 3, name: 'Clara Dupont', email: 'clara@nexemploy.com', department: 'HR', position: 'Director', salary: 85000, hire_date: '2025-03-01' },
+                        { id: 4, name: 'Daniel Kross', email: 'daniel@nexemploy.com', department: 'Sales', position: 'Executive', salary: 60000, hire_date: '2025-04-12' }
+                    ]);
+                }
+
+                // Initialize default attendance records
+                if (!localStorage.getItem('nexemploy_attendance')) {
+                    DB.set('attendance', [
+                        { id: 1, employee_id: 1, date: '2026-07-30', status: 'Present' },
+                        { id: 2, employee_id: 2, date: '2026-07-30', status: 'Present' },
+                        { id: 3, employee_id: 3, date: '2026-07-30', status: 'Leave' },
+                        { id: 4, employee_id: 4, date: '2026-07-30', status: 'Present' },
+                        { id: 5, employee_id: 1, date: '2026-07-31', status: 'Present' },
+                        { id: 6, employee_id: 2, date: '2026-07-31', status: 'Absent' },
+                        { id: 7, employee_id: 3, date: '2026-07-31', status: 'Present' },
+                        { id: 8, employee_id: 4, date: '2026-07-31', status: 'Present' },
+                        { id: 9, employee_id: 1, date: '2026-08-01', status: 'Present' },
+                        { id: 10, employee_id: 2, date: '2026-08-01', status: 'Present' },
+                        { id: 11, employee_id: 3, date: '2026-08-01', status: 'Present' }
+                    ]);
+                }
+
+                // Initialize default performance reviews
+                if (!localStorage.getItem('nexemploy_performance')) {
+                    DB.set('performance', [
+                        { id: 1, employee_id: 1, review_date: '2026-07-28', rating: 5, comments: 'Superb architecture work. Successfully streamlined layout systems.' },
+                        { id: 2, employee_id: 2, review_date: '2026-07-29', rating: 4, comments: 'Excellent coordination on modern campaigns, although metrics could be slightly better.' },
+                        { id: 3, employee_id: 4, review_date: '2026-07-30', rating: 3, comments: 'Consistent results, need to increase conversion rate in Q3.' }
+                    ]);
+                }
+            }
+        };
+
+        // ==================== BOOTSTRAP TOAST ENULATION ====================
+        function showAlert(message, type = 'success') {
+            const container = document.getElementById('alert-container');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show border-0 shadow-lg`;
+            alertDiv.role = 'alert';
+            alertDiv.style.borderRadius = '12px';
+            alertDiv.style.background = type === 'success' ? 'rgba(16, 185, 129, 0.15)' : 'rgba(239, 68, 68, 0.15)';
+            alertDiv.style.color = type === 'success' ? '#10b981' : '#ef4444';
+            alertDiv.innerHTML = `
+                <i class="fa-solid ${type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation'} me-2"></i>
+                <strong>${message}</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            container.appendChild(alertDiv);
+            setTimeout(() => {
+                const bsAlert = new bootstrap.Alert(alertDiv);
+                bsAlert.close();
+            }, 4000);
+        }
+
+        // ==================== AUTHENTICATION ACTIONS ====================
+        document.getElementById('toggle-password').addEventListener('click', function() {
+            const pwdInput = document.getElementById('login-password');
+            const eyeIcon = document.getElementById('password-eye');
+            if (pwdInput.type === 'password') {
+                pwdInput.type = 'text';
+                eyeIcon.classList.remove('fa-eye');
+                eyeIcon.classList.add('fa-eye-slash');
+            } else {
+                pwdInput.type = 'password';
+                eyeIcon.classList.remove('fa-eye-slash');
+                eyeIcon.classList.add('fa-eye');
+            }
+        });
+
+        document.getElementById('login-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value;
+
+            const users = DB.get('users');
+            const matchedUser = users.find(u => u.username.toLowerCase() === username.toLowerCase() && u.password === password);
+
+            if (matchedUser) {
+                loginUser(matchedUser);
+            } else {
+                showAlert('Invalid username or password!', 'danger');
+            }
+        });
+
+        function loginUser(user) {
+            AppState.currentUser = user;
+            
+            // UI Updates
+            document.getElementById('login-view').classList.add('d-none');
+            document.getElementById('app-layout').classList.remove('d-none');
+            
+            document.getElementById('sidebar-username').innerText = user.username;
+            document.getElementById('sidebar-role').innerText = user.role;
+            document.getElementById('user-avatar').innerText = user.username[0].toUpperCase();
+
+            // Set default date fields
+            const todayStr = new Date().toISOString().split('T')[0];
+            document.getElementById('attendance-date').value = todayStr;
+            document.getElementById('performance-date').value = todayStr;
+
+            // Handle Role views adjustments
+            if (user.role === 'employee') {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.add('d-none'));
+                
+                // Set employee details panel
+                const employeeInfo = DB.get('employees').find(e => e.id === user.employee_id);
+                if (employeeInfo) {
+                    document.getElementById('sidebar-username').innerText = employeeInfo.name;
+                }
+            } else {
+                document.querySelectorAll('.admin-only').forEach(el => el.classList.remove('d-none'));
+            }
+
+            showAlert(`Welcome, ${document.getElementById('sidebar-username').innerText}!`, 'success');
+            navigate('dashboard');
+        }
+
+        function logout() {
+            AppState.currentUser = null;
+            
+            // Clean credentials & UI
+            document.getElementById('login-username').value = '';
+            document.getElementById('login-password').value = '';
+            
+            // Show views toggle
+            document.getElementById('app-layout').classList.add('d-none');
+            document.getElementById('login-view').classList.remove('d-none');
+
+            // Reset navigation
+            document.querySelectorAll('.menu-item').forEach(m => m.classList.remove('active'));
+            document.querySelector('.menu-item[onclick*="dashboard"]').classList.add('active');
+
+            showAlert('You have logged out successfully.', 'success');
+        }
+
+        // ==================== SYSTEM ROUTING / NAVIGATION ====================
+        function navigate(viewName, event = null) {
+            if (event) {
+                event.preventDefault();
+                // Close sidebar on mobile
+                document.getElementById('sidebar').classList.remove('open');
+            }
+
+            // Route guard
+            if (AppState.currentUser.role === 'employee' && viewName === 'employees') {
+                showAlert('Access denied: Admin permission required.', 'danger');
+                return;
+            }
+
+            AppState.activeView = viewName;
+
+            // Update sidebar nav active highlight state
+            document.querySelectorAll('.menu-item').forEach(m => {
+                m.classList.remove('active');
+                if (m.getAttribute('onclick').includes(viewName)) {
+                    m.classList.add('active');
+                }
+            });
+
+            // Toggle view visibility
+            document.querySelectorAll('.app-view').forEach(view => {
+                view.classList.add('d-none');
+            });
+            document.getElementById(`${viewName}-view`).classList.remove('d-none');
+
+            // Refresh specific screen controllers
+            if (viewName === 'dashboard') {
+                loadDashboardView();
+            } else if (viewName === 'employees') {
+                loadEmployeesView();
+            } else if (viewName === 'attendance') {
+                loadAttendanceView();
+            } else if (viewName === 'performance') {
+                loadPerformanceView();
+            }
+
+            // Headings Setup
+            const pageTitles = {
+                dashboard: { title: 'Dashboard', subtitle: 'Real-time corporate performance and metrics.' },
+                employees: { title: 'Employee Directory', subtitle: 'Manage corporate records and directory details.' },
+                attendance: { title: 'Attendance Log', subtitle: 'Track work status and calendar history.' },
+                performance: { title: 'Performance Reviews', subtitle: 'Review and add ratings feedback.' }
+            };
+
+            document.getElementById('page-title').innerText = pageTitles[viewName].title;
+            document.getElementById('page-subtitle').innerText = pageTitles[viewName].subtitle;
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // ==================== DASHBOARD VIEW CONTROLLER ====================
+        function loadDashboardView() {
+            const employees = DB.get('employees');
+            const attendance = DB.get('attendance');
+            const performance = DB.get('performance');
+            const todayStr = new Date().toISOString().split('T')[0];
+
+            // 1. Calculations & Metrics
+            let totalEmployees = 0;
+            let todayAttendancePct = 0;
+            let avgRating = 0;
+
+            if (AppState.currentUser.role === 'admin') {
+                // Admin statistics
+                totalEmployees = employees.length;
+
+                const todayLogs = attendance.filter(a => a.date === todayStr);
+                const presentLogs = todayLogs.filter(a => a.status === 'Present');
+                todayAttendancePct = todayLogs.length > 0 ? Math.round((presentLogs.length / todayLogs.length) * 100) : 0;
+
+                const totalRatingsSum = performance.reduce((sum, r) => sum + r.rating, 0);
+                avgRating = performance.length > 0 ? (totalRatingsSum / performance.length).toFixed(1) : '0.0';
+
+                // Display totals
+                document.getElementById('stat-total-employees').innerText = totalEmployees;
+                document.getElementById('stat-today-attendance').innerText = `${todayAttendancePct}%`;
+                document.getElementById('stat-avg-performance').innerText = `${avgRating} / 5`;
+            } else {
+                // Employee statistics
+                const empId = AppState.currentUser.employee_id;
+                
+                // Show Personal counts
+                const myAttendance = attendance.filter(a => a.employee_id === empId);
+                const myPresentCount = myAttendance.filter(a => a.status === 'Present').length;
+                todayAttendancePct = myAttendance.length > 0 ? Math.round((myPresentCount / myAttendance.length) * 100) : 0;
+
+                const myPerformance = performance.filter(p => p.employee_id === empId);
+                const myRatingsSum = myPerformance.reduce((sum, r) => sum + r.rating, 0);
+                avgRating = myPerformance.length > 0 ? (myRatingsSum / myPerformance.length).toFixed(1) : '0.0';
+
+                document.getElementById('stat-total-employees').innerText = '1';
+                document.getElementById('stat-today-attendance').innerText = `Present Ratio: ${todayAttendancePct}%`;
+                document.getElementById('stat-avg-performance').innerText = `${avgRating} / 5`;
+            }
+
+            // 2. Load Visual Charts
+            loadDashboardCharts(employees, attendance, performance, todayStr);
+
+            // 3. Render Recent Performance Review logs
+            const recentReviewsContainer = document.getElementById('recent-reviews-list');
+            recentReviewsContainer.innerHTML = '';
+
+            let filteredReviews = [...performance].sort((a, b) => new Date(b.review_date) - new Date(a.review_date));
+            if (AppState.currentUser.role === 'employee') {
+                filteredReviews = filteredReviews.filter(r => r.employee_id === AppState.currentUser.employee_id);
+            }
+
+            if (filteredReviews.length === 0) {
+                recentReviewsContainer.innerHTML = `<p class="text-muted small text-center my-4">No reviews recorded yet.</p>`;
+                return;
+            }
+
+            filteredReviews.slice(0, 5).forEach(rev => {
+                const emp = employees.find(e => e.id === rev.employee_id);
+                const empName = emp ? emp.name : 'Unknown Employee';
+                
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHTML += `<i class="fa-solid fa-star ${i <= rev.rating ? 'text-warning' : 'text-secondary'} small"></i>`;
+                }
+
+                recentReviewsContainer.innerHTML += `
+                    <div class="review-bubble">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold small text-main">${empName}</span>
+                            <span class="text-muted" style="font-size: 0.75rem;">${rev.review_date}</span>
+                        </div>
+                        <div class="mb-1">${starsHTML}</div>
+                        <p class="text-muted small mb-0 text-truncate" title="${rev.comments}">${rev.comments}</p>
+                    </div>
+                `;
+            });
+        }
+
+        function loadDashboardCharts(employees, attendance, performance, todayStr) {
+            // Destroy existing charts to prevent rendering artifacts
+            if (AppState.charts.attendance) AppState.charts.attendance.destroy();
+            if (AppState.charts.performance) AppState.charts.performance.destroy();
+
+            // 1. Attendance Doughnut Chart data
+            let attData = [0, 0, 0]; // Present, Absent, Leave
+            if (AppState.currentUser.role === 'admin') {
+                const todayLogs = attendance.filter(a => a.date === todayStr);
+                todayLogs.forEach(l => {
+                    if (l.status === 'Present') attData[0]++;
+                    if (l.status === 'Absent') attData[1]++;
+                    if (l.status === 'Leave') attData[2]++;
+                });
+            } else {
+                const myLogs = attendance.filter(a => a.employee_id === AppState.currentUser.employee_id);
+                myLogs.forEach(l => {
+                    if (l.status === 'Present') attData[0]++;
+                    if (l.status === 'Absent') attData[1]++;
+                    if (l.status === 'Leave') attData[2]++;
+                });
+            }
+
+            const ctxAttendance = document.getElementById('attendanceDoughnutChart').getContext('2d');
+            AppState.charts.attendance = new Chart(ctxAttendance, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Present', 'Absent', 'Leave'],
+                    datasets: [{
+                        data: attData,
+                        backgroundColor: ['#10b981', '#ef4444', '#f59e0b'],
+                        borderColor: '#0f172a',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { color: '#9ca3af', font: { size: 10 } }
+                        }
+                    }
+                }
+            });
+
+            // 2. Performance Bar Chart ratings distribution
+            let ratingDist = [0, 0, 0, 0, 0]; // 1, 2, 3, 4, 5 stars
+            let targetPerformance = performance;
+            if (AppState.currentUser.role === 'employee') {
+                targetPerformance = performance.filter(p => p.employee_id === AppState.currentUser.employee_id);
+            }
+
+            targetPerformance.forEach(p => {
+                if (p.rating >= 1 && p.rating <= 5) {
+                    ratingDist[p.rating - 1]++;
+                }
+            });
+
+            const ctxPerformance = document.getElementById('performanceBarChart').getContext('2d');
+            AppState.charts.performance = new Chart(ctxPerformance, {
+                type: 'bar',
+                data: {
+                    labels: ['1 ★', '2 ★', '3 ★', '4 ★', '5 ★'],
+                    datasets: [{
+                        label: 'Evaluations count',
+                        data: ratingDist,
+                        backgroundColor: '#6366f1',
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: '#9ca3af' } },
+                        y: { ticks: { color: '#9ca3af', precision: 0 } }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        // ==================== EMPLOYEES CRUD DIRECTORY CONTROLLER ====================
+        function loadEmployeesView() {
+            filterEmployees();
+        }
+
+        function filterEmployees() {
+            const employees = DB.get('employees');
+            const searchVal = document.getElementById('employee-search').value.toLowerCase();
+            const filterDept = document.getElementById('employee-dept-filter').value;
+            const tableBody = document.getElementById('employees-table-body');
+            tableBody.innerHTML = '';
+
+            const filtered = employees.filter(emp => {
+                const matchesSearch = emp.name.toLowerCase().includes(searchVal) || emp.email.toLowerCase().includes(searchVal);
+                const matchesDept = filterDept === '' || emp.department === filterDept;
+                return matchesSearch && matchesDept;
+            });
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="8" class="text-center py-4">No employees match filters.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(emp => {
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>EMP-${String(emp.id).padStart(3, '0')}</td>
+                        <td class="text-main fw-bold">${emp.name}</td>
+                        <td>${emp.email}</td>
+                        <td><span class="badge bg-secondary-subtle text-secondary-emphasis">${emp.department}</span></td>
+                        <td>${emp.position}</td>
+                        <td>$${parseFloat(emp.salary).toLocaleString()}</td>
+                        <td>${emp.hire_date}</td>
+                        <td class="text-end">
+                            <button class="btn btn-outline-light btn-sm me-1" onclick="openEditEmployee(${emp.id})" title="Edit"><i class="fa-solid fa-pencil"></i></button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="deleteEmployee(${emp.id})" title="Delete"><i class="fa-solid fa-trash-can"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function prepareEmployeeModal(mode) {
+            const title = document.getElementById('employeeModalLabel');
+            const submitBtn = document.getElementById('employee-modal-submit-btn');
+            const form = document.getElementById('employee-form');
+            form.reset();
+
+            if (mode === 'add') {
+                title.innerText = 'Add New Employee';
+                submitBtn.innerText = 'Save Employee';
+                document.getElementById('employee-modal-id').value = '';
+                document.getElementById('employee-modal-hiredate').value = new Date().toISOString().split('T')[0];
+            }
+        }
+
+        function openEditEmployee(id) {
+            const employees = DB.get('employees');
+            const emp = employees.find(e => e.id === id);
+            if (!emp) return;
+
+            prepareEmployeeModal('edit');
+            document.getElementById('employeeModalLabel').innerText = 'Edit Employee details';
+            document.getElementById('employee-modal-submit-btn').innerText = 'Update Employee';
+
+            document.getElementById('employee-modal-id').value = emp.id;
+            document.getElementById('employee-modal-name').value = emp.name;
+            document.getElementById('employee-modal-email').value = emp.email;
+            document.getElementById('employee-modal-dept').value = emp.department;
+            document.getElementById('employee-modal-position').value = emp.position;
+            document.getElementById('employee-modal-salary').value = emp.salary;
+            document.getElementById('employee-modal-hiredate').value = emp.hire_date;
+
+            const modal = new bootstrap.Modal(document.getElementById('employeeModal'));
+            modal.show();
+        }
+
+        document.getElementById('employee-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('employee-modal-id').value;
+            const employees = DB.get('employees');
+
+            const employeeData = {
+                name: document.getElementById('employee-modal-name').value.trim(),
+                email: document.getElementById('employee-modal-email').value.trim(),
+                department: document.getElementById('employee-modal-dept').value,
+                position: document.getElementById('employee-modal-position').value.trim(),
+                salary: parseFloat(document.getElementById('employee-modal-salary').value),
+                hire_date: document.getElementById('employee-modal-hiredate').value
+            };
+
+            // Basic email validation check
+            const duplicateEmail = employees.find(emp => emp.email.toLowerCase() === employeeData.email.toLowerCase() && String(emp.id) !== idVal);
+            if (duplicateEmail) {
+                showAlert('Email is already registered!', 'danger');
+                return;
+            }
+
+            if (idVal === '') {
+                // Add Mode
+                const newId = employees.length > 0 ? Math.max(...employees.map(e => e.id)) + 1 : 1;
+                employeeData.id = newId;
+                employees.push(employeeData);
+
+                // Dynamically generate a linked employee login credentials username
+                const users = DB.get('users');
+                const cleanUsername = employeeData.name.split(' ')[0].toLowerCase() + newId;
+                users.push({
+                    id: users.length > 0 ? Math.max(...users.map(u => u.id)) + 1 : 1,
+                    username: cleanUsername,
+                    password: 'password123',
+                    role: 'employee',
+                    employee_id: newId
+                });
+                DB.set('users', users);
+
+                showAlert(`Employee added! Log credentials: ${cleanUsername} / password123`, 'success');
+            } else {
+                // Edit Mode
+                const index = employees.findIndex(e => String(e.id) === idVal);
+                if (index !== -1) {
+                    employees[index] = { ...employees[index], ...employeeData };
+                    showAlert('Employee records successfully updated.', 'success');
+                }
+            }
+
+            DB.set('employees', employees);
+            bootstrap.Modal.getInstance(document.getElementById('employeeModal')).hide();
+            loadEmployeesView();
+        });
+
+        function deleteEmployee(id) {
+            if (confirm('Are you sure you want to delete this employee? This will purge all associated logs.')) {
+                let employees = DB.get('employees');
+                employees = employees.filter(e => e.id !== id);
+                DB.set('employees', employees);
+
+                // Purge attendance
+                let attendance = DB.get('attendance');
+                attendance = attendance.filter(a => a.employee_id !== id);
+                DB.set('attendance', attendance);
+
+                // Purge performance reviews
+                let performance = DB.get('performance');
+                performance = performance.filter(p => p.employee_id !== id);
+                DB.set('performance', performance);
+
+                // Purge linked user profile
+                let users = DB.get('users');
+                users = users.filter(u => u.employee_id !== id);
+                DB.set('users', users);
+
+                showAlert('Employee deleted and data logs cleared.', 'success');
+                loadEmployeesView();
+            }
+        }
+
+        // ==================== ATTENDANCE TRACKER CONTROLLER ====================
+        function loadAttendanceView() {
+            const employees = DB.get('employees');
+            const selectEl = document.getElementById('attendance-employee-select');
+            
+            // Set date to today's date
+            document.getElementById('attendance-date').value = new Date().toISOString().split('T')[0];
+
+            if (AppState.currentUser.role === 'admin') {
+                // Fill employee selection input
+                selectEl.innerHTML = '';
+                employees.forEach(emp => {
+                    selectEl.innerHTML += `<option value="${emp.id}">${emp.name} (Dept: ${emp.department})</option>`;
+                });
+                
+                document.getElementById('attendance-box-title').innerText = 'Log Attendance Record';
+                document.getElementById('attendance-history-title').innerText = 'Attendance History Logs';
+            } else {
+                document.getElementById('attendance-box-title').innerText = "Register Today's Status";
+                document.getElementById('attendance-history-title').innerText = 'My Attendance Logs';
+            }
+
+            filterAttendanceLogs();
+        }
+
+        function filterAttendanceLogs() {
+            const employees = DB.get('employees');
+            const attendance = DB.get('attendance');
+            const dateFilter = document.getElementById('attendance-history-date-filter').value;
+            const tableBody = document.getElementById('attendance-table-body');
+            
+            tableBody.innerHTML = '';
+
+            let filtered = [...attendance].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            if (AppState.currentUser.role === 'admin') {
+                if (dateFilter) {
+                    filtered = filtered.filter(a => a.date === dateFilter);
+                }
+            } else {
+                // Restriction: Employee only views own
+                filtered = filtered.filter(a => a.employee_id === AppState.currentUser.employee_id);
+            }
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="4" class="text-center py-4">No records found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(log => {
+                const emp = employees.find(e => e.id === log.employee_id);
+                const empName = emp ? emp.name : 'Unknown';
+                const empDept = emp ? emp.department : 'N/A';
+                
+                let badgeClass = 'badge-present';
+                if (log.status === 'Absent') badgeClass = 'badge-absent';
+                if (log.status === 'Leave') badgeClass = 'badge-leave';
+
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${log.date}</td>
+                        <td>${empName}</td>
+                        <td>${empDept}</td>
+                        <td><span class="badge ${badgeClass}">${log.status}</span></td>
+                    </tr>
+                `;
+            });
+        }
+
+        function clearAttendanceDateFilter() {
+            document.getElementById('attendance-history-date-filter').value = '';
+            filterAttendanceLogs();
+        }
+
+        document.getElementById('attendance-log-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const attendance = DB.get('attendance');
+            
+            let employeeId = null;
+            if (AppState.currentUser.role === 'admin') {
+                employeeId = parseInt(document.getElementById('attendance-employee-select').value);
+            } else {
+                employeeId = AppState.currentUser.employee_id;
+            }
+
+            const logDate = document.getElementById('attendance-date').value;
+            const status = document.querySelector('input[name="status-btn"]:checked').value;
+
+            // Prevent duplicate records for employee + date
+            const existingIndex = attendance.findIndex(a => a.employee_id === employeeId && a.date === logDate);
+            if (existingIndex !== -1) {
+                attendance[existingIndex].status = status;
+                showAlert('Attendance log entry updated.', 'success');
+            } else {
+                const newId = attendance.length > 0 ? Math.max(...attendance.map(a => a.id)) + 1 : 1;
+                attendance.push({ id: newId, employee_id: employeeId, date: logDate, status: status });
+                showAlert('Attendance successfully registered.', 'success');
+            }
+
+            DB.set('attendance', attendance);
+            filterAttendanceLogs();
+        });
+
+        // ==================== PERFORMANCE CONTROLLER ====================
+        function loadPerformanceView() {
+            const employees = DB.get('employees');
+            const selectEl = document.getElementById('performance-employee-select');
+            
+            // Set date to today's date
+            document.getElementById('performance-date').value = new Date().toISOString().split('T')[0];
+
+            if (AppState.currentUser.role === 'admin') {
+                // Populate employee choices list
+                selectEl.innerHTML = '';
+                employees.forEach(emp => {
+                    selectEl.innerHTML += `<option value="${emp.id}">${emp.name}</option>`;
+                });
+                
+                document.getElementById('performance-list-title').innerText = 'All Employee Evaluations';
+                document.getElementById('performance-list-column').className = 'col-md-7';
+            } else {
+                // Adjust sizes for Employee panel view
+                document.getElementById('performance-list-title').innerText = 'My Performance History';
+                document.getElementById('performance-list-column').className = 'col-12';
+            }
+
+            filterPerformanceReviews();
+        }
+
+        function filterPerformanceReviews() {
+            const employees = DB.get('employees');
+            const performance = DB.get('performance');
+            const tableBody = document.getElementById('performance-table-body');
+            tableBody.innerHTML = '';
+
+            let filtered = [...performance].sort((a, b) => new Date(b.review_date) - new Date(a.review_date));
+
+            if (AppState.currentUser.role === 'employee') {
+                filtered = filtered.filter(p => p.employee_id === AppState.currentUser.employee_id);
+            }
+
+            if (filtered.length === 0) {
+                tableBody.innerHTML = `<tr><td colspan="5" class="text-center py-4">No evaluations logged yet.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(rev => {
+                const emp = employees.find(e => e.id === rev.employee_id);
+                const empName = emp ? emp.name : 'Unknown';
+                
+                let starsHTML = '';
+                for (let i = 1; i <= 5; i++) {
+                    starsHTML += `<i class="fa-solid fa-star ${i <= rev.rating ? 'text-warning' : 'text-secondary'}"></i>`;
+                }
+
+                const deleteBtn = AppState.currentUser.role === 'admin' 
+                    ? `<td class="text-end"><button class="btn btn-outline-danger btn-sm" onclick="deleteReview(${rev.id})"><i class="fa-solid fa-trash-can"></i></button></td>` 
+                    : '';
+
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${rev.review_date}</td>
+                        <td><span class="text-main fw-bold">${empName}</span></td>
+                        <td>${starsHTML}</td>
+                        <td>${rev.comments}</td>
+                        ${deleteBtn}
+                    </tr>
+                `;
+            });
+        }
+
+        document.getElementById('performance-review-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const performance = DB.get('performance');
+            
+            const employeeId = parseInt(document.getElementById('performance-employee-select').value);
+            const reviewDate = document.getElementById('performance-date').value;
+            const ratingRadio = document.querySelector('input[name="rating-stars"]:checked');
+            
+            if (!ratingRadio) {
+                showAlert('Please select a star rating!', 'danger');
+                return;
+            }
+
+            const rating = parseInt(ratingRadio.value);
+            const comments = document.getElementById('performance-comments').value.trim();
+
+            const newId = performance.length > 0 ? Math.max(...performance.map(p => p.id)) + 1 : 1;
+            performance.push({
+                id: newId,
+                employee_id: employeeId,
+                review_date: reviewDate,
+                rating: rating,
+                comments: comments
+            });
+
+            DB.set('performance', performance);
+            showAlert('Performance evaluation logged.', 'success');
+
+            // Reset Form fields
+            document.getElementById('performance-review-form').reset();
+            document.getElementById('performance-date').value = new Date().toISOString().split('T')[0];
+
+            filterPerformanceReviews();
+        });
+
+        function deleteReview(id) {
+            if (confirm('Are you sure you want to delete this evaluation review?')) {
+                let performance = DB.get('performance');
+                performance = performance.filter(p => p.id !== id);
+                DB.set('performance', performance);
+                showAlert('Evaluation review purged.', 'success');
+                filterPerformanceReviews();
+            }
+        }
+
+        // ==================== APP BOOTSTRAP INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            // Setup today date display
+            const dateOptions = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('current-date-display').innerText = new Date().toLocaleDateString('en-US', dateOptions);
+
+            // Initialize DB content
+            DB.init();
+        });
+    </script>
+</body>
+</html>
